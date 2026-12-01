@@ -153,7 +153,6 @@ async function load() {
     get('controls').hidden = false;
     render();
   } catch (error) {
-    get('snapshot').textContent = 'Data unavailable';
     showStatus('Could not open the data snapshot. Retry, or use the official source links below.', true);
     get('retry').hidden = false;
   }

@@ -1,7 +1,7 @@
 {
   "id": "bankrates",
   "title": "BankRate Lab",
-  "description": "Chart Canadian prime and policy rates, government bond yields and exchange rates.",
+  "description": "Explore Bank of Canada rates and try a Valet API request for USD/CAD. Get JSON without an API key and compare the overnight policy rate, prime rate and bond yields.",
   "category": "money",
   "tags": [
     "interest",

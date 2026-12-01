@@ -6,6 +6,8 @@ Choose a date range and use the date inspector or data table to compare rates wi
 
 [Open BankRate Lab](https://coolcode.ca/bankrates/) to compare Bank of Canada daily and weekly observations. Explore the overnight policy target, prime lending rate, Bank Rate, 2-, 5- and 10-year Government of Canada benchmark yields, and CAD exchange rates for USD, EUR, GBP and JPY. Each view has a date range, keyboard-accessible date inspector, tabular data, a shareable URL, and raw observation CSV export. The official policy calendar shows the next explicitly scheduled decision, and an observation-change table identifies movements in the target series.
 
+The [Valet API example](https://coolcode.ca/bankrates/#valet-api) links to both the newest USD/CAD observation and the exact day shown in the saved edition. The first screen renders the latest captured values and observation dates at build time.
+
 All controls use a static same-origin JSON snapshot. The chart groups rates and exchange rates by units. Indexed FX rebases each series to its first available observation within the chosen date range. The CSV retains the original CAD exchange rates. Empty observations remain blank in exported data.
 
 For the forecast behind a decision, [Policy Rate Scorecard](https://coolcode.ca/scorecard/) compares earlier public survey medians with the announced overnight target.

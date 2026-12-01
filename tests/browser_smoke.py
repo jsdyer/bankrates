@@ -2,7 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-import csv, shutil, tempfile, threading
+import csv, json, os, shutil, tempfile, threading
 from datetime import date
 from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parents[1]
@@ -18,7 +18,18 @@ def main():
         threading.Thread(target=server.serve_forever,daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser=p.chromium.launch()
+                browser=p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+                raw=json.loads((ROOT/'dist'/'snapshot.json').read_text())
+                latest=next((day,value) for day,value in reversed(list(zip(raw['dates'],raw['tracks']['FXUSDCAD']['data']))) if value is not None)
+                static=browser.new_page(viewport={'width':390,'height':844},java_script_enabled=False)
+                static.goto(f'http://127.0.0.1:{server.server_port}/{SLUG}/')
+                day, rate = latest
+                expect(static.locator('#hero-fx')).to_have_text(f'{rate:.4f}')
+                expect(static.locator('#hero-fx-date')).to_contain_text(day)
+                expect(static.locator('#valet-api strong')).to_have_text(f'{rate:.4f} CAD')
+                expect(static.get_by_role('link',name=day,exact=True)).to_have_attribute('href', f'https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?start_date={day}&end_date={day}')
+                expect(static.locator('#valet-api a[href$="FXUSDCAD/json?recent=1"]')).to_have_count(1)
+                static.close()
                 page=browser.new_page(viewport={'width':1280,'height':900})
                 errors=[];failed=[]
                 page.on('pageerror',lambda error:errors.append(str(error)))

@@ -25,8 +25,8 @@ nav, footer .wrap { display: flex; justify-content: space-between; align-items: 
 nav { border-bottom: 1px solid #465447; }
 .brand { font: 700 .96rem/1 var(--mono); text-decoration: none; }
 .brand b { color: var(--coal); background: var(--signal); padding: .13rem .37rem; margin-right: .35rem; }
-.hero { display: grid; grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr); gap: 1.5rem; align-items: end; padding-block: clamp(2.2rem, 6vw, 4.8rem); }
-.hero h1 { margin: .1rem 0 .65rem; font-size: clamp(3rem, 8.7vw, 6.6rem); font-weight: 760; letter-spacing: -.085em; line-height: .97; }
+.hero { display: grid; grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr); gap: 1.5rem; align-items: end; padding-block: clamp(1.5rem, 4vw, 3rem); }
+.hero h1 { margin: .1rem 0 .65rem; font-size: clamp(2.4rem, 5.2vw, 4.6rem); font-weight: 760; letter-spacing: -.085em; line-height: .97; }
 .hero h1 span { color: var(--signal); }
 .hero p { color: #d2dccd; max-width: 39rem; margin: 0; }
 .overview { background: #1f2e24; border: 1px solid #4e6150; padding: 1rem; min-width: 0; }
@@ -92,3 +92,5 @@ noscript { display: block; margin-bottom: 1rem; }
 .task-entries a:first-child { font-weight: bold; }
 .tool-name { font-size: .95rem; margin: .25rem 0; }
 h1 { overflow-wrap: anywhere; }
+
+.api-example code { overflow-wrap: anywhere; font-family: var(--mono); }
