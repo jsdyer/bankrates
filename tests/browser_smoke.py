@@ -3,7 +3,8 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import csv, json, os, shutil, tempfile, threading
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parents[1]
 SLUG='bankrates'
@@ -40,7 +41,9 @@ def main():
                 assert response.ok
                 expect(page.locator('h1')).to_be_visible()
                 expect(page.locator('#controls')).to_be_visible()
-                expect(page.locator('#policy-next')).to_contain_text('No future date')
+                today=datetime.now(ZoneInfo('America/Toronto')).date().isoformat()
+                future=sorted(e['date'] for e in raw['calendar']['events'] if e['date'] >= today)
+                expect(page.locator('#policy-next')).to_have_text(future[0]+' · Bank of Canada' if future else 'No future date in the captured calendar')
                 assert page.locator('#policy-changes tr').count() > 0
                 expect(page.locator('#chart-title')).not_to_be_empty()
                 page.locator('#inspect').fill('0')
