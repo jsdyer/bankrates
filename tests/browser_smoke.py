@@ -42,7 +42,7 @@ def main():
                 expect(page.locator('h1')).to_be_visible()
                 expect(page.locator('#controls')).to_be_visible()
                 today=datetime.now(ZoneInfo('America/Toronto')).date().isoformat()
-                future=sorted(e['date'] for e in raw['calendar']['events'] if e['date'] >= today)
+                future=sorted(e['date'] for e in raw.get('calendar', {}).get('events', []) if e['date'] >= today)
                 expect(page.locator('#policy-next')).to_have_text(future[0]+' · Bank of Canada' if future else 'No future date in the captured calendar')
                 assert page.locator('#policy-changes tr').count() > 0
                 expect(page.locator('#chart-title')).not_to_be_empty()
