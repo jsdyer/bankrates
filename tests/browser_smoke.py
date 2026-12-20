@@ -16,7 +16,7 @@ def thai_checks(page, url):
     now = datetime.now(ZoneInfo('UTC')).strftime('%Y-%m-%dT%H:%M:%SZ')
     policy = {'rate':1.25, 'date':'2020-01-01'}
     loans = [{'date':'2020-01-01','mlr':[6.35,8,6]}, {'date':'2020-01-02','mlr':[6.25,8,7]}]
-    deposits = [{'date':'2020-01-02','term':[0.5,1,3]}]
+    deposits = [{'date':'2020-01-02','term':[0,1.25,4,[0.5,1,3]]}]
     sample = {k:dict(data=v,checkedAt=now) for k,v in [('policy',policy),('loans',loans),('deposits',deposits)]}
     doc = dict(checkedAt=now,products=dict.fromkeys(sample,'ok'),status='ok',sample=sample)
     page.route('**/thailand.json', lambda route:route.fulfill(json=doc))
@@ -26,6 +26,12 @@ def thai_checks(page, url):
         assert page.url.endswith('#thailand')
         expect(page.locator('#thai-policy')).to_contain_text('+25 bp')
         expect(page.locator('#thai-ranges')).to_contain_text('0.50% – 1.00%')
+        expect(page.locator('#thai-ranges')).to_contain_text('3 banks')
+        page.uncheck('#thai-positive')
+        expect(page.locator('#thai-ranges')).to_contain_text('0.00% – 1.25%')
+        expect(page.locator('#thai-ranges')).to_contain_text('4 banks')
+        expect(page.locator('#thai-policy')).to_contain_text('+25 bp')
+        page.check('#thai-positive')
         for width in (320,390,1280):
             page.set_viewport_size({'width':width,'height':880})
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')

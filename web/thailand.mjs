@@ -15,7 +15,7 @@ export function policyMatch(policy, canada) {
   return Number.isFinite(value) ? {value, difference:Math.round((policy.rate-value)*10000)/100} : null;
 }
 
-export function markets(sample) {
+export function markets(sample, positiveOnly=false) {
   const days = new Map();
   for (const name of ['loans','deposits']) {
     const series = sample[name]?.data ?? [];
@@ -27,9 +27,23 @@ export function markets(sample) {
       const entry = days.get(row.date) ?? {};
       for (const key of name==='loans' ? ['mlr','mrr','mor'] : ['term']) {
         if (!Object.hasOwn(row,key)) continue;
-        const [lo,hi,count] = row[key];
+        const span = row[key];
+        if (!Array.isArray(span) || ![3,4].includes(span.length)) throw Error();
+        const [lo,hi,count,positive] = span;
         if (!valid(lo) || !valid(hi) || hi<lo || !Number.isInteger(count) || count<1 || count>2000) throw Error();
-        entry[key] = row[key];
+        if (span.length===4) {
+          if (lo>0) throw Error();
+          if (positive===null) {
+            if (key!=='term' && hi>0) throw Error();
+          } else {
+            if (!Array.isArray(positive) || positive.length!==3) throw Error();
+            const [a,b,n]=positive;
+            if (!valid(a) || !valid(b) || a<=0 || a>b || b>hi || (key!=='term' && b!==hi)
+                || !Number.isInteger(n) || n<1 || n>=count) throw Error();
+          }
+        }
+        if (!positiveOnly || lo>0) entry[key] = span.slice(0,3);
+        else if (positive) entry[key] = positive;
       }
       days.set(row.date,entry);
     }
@@ -72,7 +86,10 @@ function rangeBar(lo,hi,start,end) {
   return svg;
 }
 
-function renderRanges(days) {
+function renderRanges(sample) {
+  const days=markets(sample);
+  const filtered=markets(sample,true);
+  const positive=get('thai-positive');
   const select=get('thai-day');
   const dates=[...days.keys()].sort().reverse();
   get('thai-banks').hidden=!dates.length;
@@ -83,7 +100,7 @@ function renderRanges(days) {
   const high=Math.ceil(Math.max(1,...records.map(v=>v[1])));
   const paint=()=>{
     const table=get('thai-ranges');
-    const row=days.get(select.value);
+    const row=(positive.checked ? filtered : days).get(select.value);
     table.replaceChildren();
     for (const [key,label] of Object.entries(labels)) {
       const line=element('div');
@@ -93,12 +110,13 @@ function renderRanges(days) {
         const range = lo===hi ? pct(lo) : pct(lo)+' – '+pct(hi);
         line.append(rangeBar(lo,hi,low,high),element('b',range),element('small',count+(count===1?' bank':' banks')));
       } else {
-        line.append(element('small','No observation'));
+        line.append(element('small',days.get(select.value)[key] ? 'No positive range available' : 'No observation'));
       }
       table.append(line);
     }
   };
   select.onchange=paint;
+  positive.onchange=paint;
   paint();
 }
 
@@ -128,7 +146,7 @@ export async function showThailand(canada) {
     }
     get('thai-checks').replaceChildren(...checks);
     policyCards(sample.policy?.data,canada);
-    renderRanges(markets(sample));
+    renderRanges(sample);
     status.textContent='Checked '+stamp(doc.checkedAt)+'. '+alerts.join(' ');
     status.classList.toggle('alert',alerts.length>0);
   } catch {

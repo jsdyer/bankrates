@@ -22,6 +22,8 @@ Choose a reporting day for the commercial bank ranges. The [Bank of Thailand Int
 * LoanRate v2 gives the minimum lending, retail and overdraft reference rates. Each range spans the lowest and highest reported values for that measure on that day.
 * DepositRate v2 gives rates for individual depositors. The 12-month range uses the lowest minimum and highest maximum among banks reporting both.
 
+The default view counts positive rates only. Both deposit endpoints must be positive for a bank to qualify. Clear the filter to include all complete reports. A reported zero alone does not establish that a bank offers that rate. Each saved range starts with the full minimum, maximum and bank count. Where the minimum is zero or below, the fourth item gives the same three statistics for the positive subset, or null if none qualify. The policy comparison is independent of this filter.
+
 Counts are specific to each measure. The build trims bank names to check for duplicate reports, discards the names after aggregation and excludes missing observations. Only dates, rate summaries, counts and fixed diagnostic labels are retained. Coverage can vary across days. The rates are annual percentages. A contract may differ from a posted rate. See the [official daily tables](https://www.bot.or.th/en/statistics/interest-rate.html) and [BOT API terms](https://portal.api.bot.or.th/terms).
 
 The weekday Pages workflow uses the Interest Rates Plan token stored in this repository’s `BOT_RATES_TOKEN` Actions secret. The [Thai interest rate summary](https://coolcode.ca/bankrates/thailand.json) feeds this page. [FX Receipt](https://coolcode.ca/fxreceipt/baht/) maintains its own separate Exchange Rates subscription. Browser requests use published data only.

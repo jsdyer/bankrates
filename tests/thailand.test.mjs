@@ -16,3 +16,14 @@ test('independent dates never reuse a rate from another day',()=>{
     assert.throws(()=>markets(data));
   }
 });
+test('positive filter counts complete bank reports and never invents a subset',()=>{
+  const date='2026-06-02';
+  const row={date,mlr:[0,8,4,[6,8,3]],mor:[0,0,4,null],mrr:[0,9,4]};
+  const sample={loans:{data:[row]},deposits:{data:[{date,term:[0,7,4,[1,4,2]]}]}};
+  assert.deepEqual(markets(sample,true).get(date),{mlr:[6,8,3],term:[1,4,2]});
+  assert.deepEqual(markets(sample).get(date),{mlr:[0,8,4],mor:[0,0,4],mrr:[0,9,4],term:[0,7,4]});
+  for(const bad of [[0,8,1],[6,8,4],[6,7,1],[6,9,3],null]){
+    row.mlr[3]=bad;
+    assert.throws(()=>markets(sample,true));
+  }
+});

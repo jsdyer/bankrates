@@ -83,6 +83,26 @@ def rate(value):
 DEPOSIT_FIELDS = ('fix_12_mths_min', 'fix_12_mths_max')
 
 
+def bank_range(pairs):
+    """Keep every complete report, plus a separate subset if filtering matters."""
+    def bounds(rows):
+        return [min(lo for lo, _ in rows), max(hi for _, hi in rows), len(rows)]
+    full = bounds(pairs)
+    if full[0] <= 0:
+        positive = [(lo, hi) for lo, hi in pairs if lo > 0]
+        full.append(bounds(positive) if positive else None)
+    return full
+
+
+def needs_subset(doc):
+    # Recollect once when upgrading an old snapshot. Aggregates alone cannot
+    # tell us the smallest positive value or how many banks supplied one.
+    return any(len(row[k]) == 3 and row[k][0] <= 0
+               for name in ('loans', 'deposits')
+               for row in (doc['sample'][name] or {}).get('data', [])
+               for k in row.keys() - {'date'})
+
+
 def summarize(product, result, start, end):
     if product == 'policy':
         announced = date.fromisoformat(result['announcement_date'].replace('/', '-'))
@@ -111,12 +131,12 @@ def summarize(product, result, start, end):
             for i, key in enumerate(fields):
                 values = [r[i] for r in banks.values() if r[i] is not None]
                 if values:
-                    entry[key] = [min(values), max(values), len(values)]
+                    entry[key] = bank_range([(v, v) for v in values])
         else:
             complete = [(lo, hi) for lo, hi in banks.values() if lo is not None and hi is not None]
             ensure(all(lo <= hi for lo, hi in complete))
             if complete:
-                entry['term'] = [min(lo for lo, _ in complete), max(hi for _, hi in complete), len(complete)]
+                entry['term'] = bank_range(complete)
         if len(entry) > 1:
             series.append(entry)
     required = LOANS if product == 'loans' else ('term',)
@@ -164,9 +184,21 @@ def validate(doc):
             ensure(last < day <= end and day.isoformat() == row['date'] and len(row) >= 2)
             last = day
             for key in row.keys() - {'date'}:
-                lo, hi, n = row[key]
+                span = row[key]
+                ensure(isinstance(span, list) and len(span) in (3, 4))
+                lo, hi, n = span[:3]
                 ensure(key in allowed and type(n) is int and 0 < n <= 2000)
                 ensure(all(type(x) in (int, float) and rate(x) == x for x in (lo, hi)) and lo <= hi)
+                if len(span) == 4:
+                    ensure(lo <= 0)
+                    if span[3] is None:
+                        ensure(key == 'term' or hi <= 0)
+                    else:
+                        ensure(isinstance(span[3], list) and len(span[3]) == 3)
+                        low, high, count = span[3]
+                        ensure(type(count) is int and 0 < count < n)
+                        ensure(all(type(x) in (int, float) for x in (low, high)) and 0 < low <= high <= hi)
+                        ensure(key == 'term' or high == hi)
         ensure((end - last).days <= 8)
         ensure(all(data[-1].get(k, [0, 0, 0])[2] >= 3 for k in allowed))
     return checked
@@ -213,7 +245,8 @@ def health(doc):
 
 def main():
     previous = json.loads(STORE.read_bytes()) if STORE.exists() else None
-    if previous and previous['status'] != 'invalid' and os.environ.get('GITHUB_EVENT_NAME') == 'push':
+    if (previous and previous['status'] != 'invalid' and os.environ.get('GITHUB_EVENT_NAME') == 'push'
+            and not (previous['status'] == 'ok' and needs_subset(previous))):
         doc = previous
     else:
         doc = collect(os.environ.get(KEY, '').strip(), datetime.now(timezone.utc), previous)

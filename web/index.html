@@ -96,8 +96,10 @@
         <h3>Thai bank rates · % per year</h3>
         <label>Reporting day <select id="thai-day"></select></label>
       </div>
+      <label><input id="thai-positive" type="checkbox" checked aria-describedby="thai-filter-help"> Show only positive rates</label>
+      <p id="thai-filter-help" class="support">A reported zero alone doesn’t confirm a zero-rate offer. This filter counts a deposit range only when both ends are positive. Clear it to include all reported ranges.</p>
       <div id="thai-ranges" aria-live="polite"></div>
-      <p class="support">Each bar spans the lowest and highest published rates on the same scale. The count includes banks reporting that measure. A dot means all reported values matched.</p>
+      <p class="support">Each bar spans the lowest and highest rates for the banks counted in that row. All bars use the same scale. A dot means all included values matched.</p>
     </div>
     <p><a href="https://coolcode.ca/fxreceipt/baht/">Explore Thai baht exchange rates in FX Receipt ↗</a></p>
     <details>

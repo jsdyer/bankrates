@@ -104,6 +104,7 @@ h1 { overflow-wrap: anywhere; }
 .thai-policy strong {display:block;font:700 clamp(1.2rem,3.8vw,2.2rem) var(--mono);letter-spacing:-.04em;margin:.3rem 0}
 .thai-policy small {display:block}
 #thai-banks {margin:1.4rem 0}
+#thai-positive {width:1.15rem;height:1.15rem;min-height:0;accent-color:var(--accent)}
 #thai-banks label {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;font-size:.9rem}
 #thai-day {width:auto;font-variant-numeric:tabular-nums}
 #thai-ranges div {display:grid;grid-template-columns:minmax(13rem,1.3fr) minmax(4rem,2fr) minmax(9rem,1fr) 5rem;align-items:center;gap:.8rem;border-block-start:1px solid var(--line);padding:.7rem 0;font-size:.9rem}

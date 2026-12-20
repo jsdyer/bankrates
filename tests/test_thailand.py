@@ -29,6 +29,31 @@ class ThailandTests(unittest.TestCase):
     def setUp(self):
         self.doc = th.collect('test-token', NOW, get=fake)
 
+    def test_filter_whole_reports_and_keep_original_ranges(self):
+        def mixed(*args):
+            doc = fake(*args)
+            if args[0] != 'policy':
+                for row in doc['data']['data_detail']:
+                    row['mor'] = 0
+                    if row['bank_name_eng'] == 'Bank 0':
+                        row.update(mlr=0, fix_12_mths_min=0, fix_12_mths_max=7)
+            return doc
+        doc = th.collect('test-token', NOW, get=mixed)
+        self.assertEqual(doc['status'], 'ok')
+        loans = doc['sample']['loans']['data'][-1]
+        self.assertEqual(loans['mlr'], [0,8,4,[6,8,3]])
+        self.assertEqual(loans['mor'], [0,0,4,None])
+        term = doc['sample']['deposits']['data'][-1]['term']
+        self.assertEqual(term, [0,7,4,[1.5,3.75,3]])
+        self.assertFalse(th.needs_subset(doc))
+        for bad in ([0,7,3], [1,7,4], [1,8,2], [2,1,1]):
+            term[3] = bad
+            with self.assertRaises(ValueError):
+                th.validate(doc)
+        term.pop()
+        th.validate(doc)
+        self.assertTrue(th.needs_subset(doc))
+
     def test_summary_only_and_local_day(self):
         d = self.doc
         self.assertEqual(d['status'], 'ok')
