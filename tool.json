@@ -1,7 +1,7 @@
 {
   "id": "bankrates",
   "title": "BankRate Lab",
-  "description": "Explore Bank of Canada rates and try a Valet API request for USD/CAD. Get JSON without an API key and compare the overnight policy rate, prime rate and bond yields.",
+  "description": "Compare Canadian policy, prime and bond rates, try the Valet API and explore Thai policy, loan and deposit rates.",
   "category": "money",
   "tags": [
     "interest",
@@ -11,7 +11,12 @@
     "usd",
     "bonds",
     "mortgage",
-    "prime lending rate"
+    "prime lending rate",
+    "Thailand",
+    "Bank of Thailand",
+    "deposit rates",
+    "lending rates",
+    "Thai baht"
   ],
   "icon": "percent",
   "url": "/bankrates/",
@@ -20,7 +25,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "The Bank of Canada publishes weekly prime lending rates and daily observations for the overnight target, government bond yields and Canadian-dollar exchange rates.",
+    "detail": "The Bank of Canada publishes weekly prime lending rates and daily observations for the overnight target, government bond yields and Canadian-dollar exchange rates. The Bank of Thailand supplies policy announcements and commercial bank loan and deposit rates. FX Receipt uses the separate baht sample.",
     "cadence": "Weekdays"
   }
 }

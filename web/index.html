@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#17211c">
-  <meta name="description" content="Explore Bank of Canada rates and try a Valet API request for USD/CAD. Get JSON without an API key and compare the overnight policy rate, prime rate and bond yields.">
+  <meta name="description" content="Compare Canadian policy, prime and bond rates, try the Valet API and explore Thai policy, loan and deposit rates.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Bank of Canada rates and Valet API examples · BankRate Lab</title>
   <link rel="stylesheet" href="./style.css">
@@ -20,7 +20,7 @@
   <div class="hero wrap">
     <div><p class="tool-name">BankRate Lab</p><h1>Bank of Canada rates and Valet API</h1><!-- case-context -->
       <p>Compare interest rates, bond yields and daily exchange rates from the Bank of Canada. Its Valet API also provides these observations as JSON without a key.</p>
-      <nav class="task-entries" aria-label="Start here"><a href="#explore">Compare rates</a><a href="./#valet-api">Try the Valet API</a><a href="./policy-rate-history.html">Policy rate history</a><a href="./canadian-prime-rate-history.html">Prime rate history</a><a href="./canada-bond-yields.html">2- and 10-year yields</a></nav>
+      <nav class="task-entries" aria-label="Start here"><a href="#explore">Compare rates</a><a href="#thailand">Thai bank rates</a><a href="./#valet-api">Try the Valet API</a><a href="./policy-rate-history.html">Policy rate history</a><a href="./canadian-prime-rate-history.html">Prime rate history</a><a href="./canada-bond-yields.html">2- and 10-year yields</a></nav>
     </div>
     <aside class="overview">
       <h2>Latest observations</h2>
@@ -84,6 +84,29 @@
         <div class="page-controls"><button id="newer" type="button">Newer</button><span id="page"></span><button id="older" type="button">Older</button></div>
       </details>
     </article>
+  </section>
+  <section class="policy-context" id="thailand" aria-labelledby="thai-title">
+    <p class="thai-kicker">Bank of Thailand · Rate comparison</p>
+    <h2 id="thai-title">From central bank to bank counter</h2>
+    <p>Compare the Thai policy rate with Canada’s overnight target on the Thai announcement date. Then see how much rates varied across commercial banks in Thailand.</p>
+    <p id="thai-status" class="support" role="status">Loading the saved rate check…</p>
+    <div id="thai-policy" class="thai-policy" hidden></div>
+    <div id="thai-banks" hidden>
+      <div class="head">
+        <h3>Thai bank rates · % per year</h3>
+        <label>Reporting day <select id="thai-day"></select></label>
+      </div>
+      <div id="thai-ranges" aria-live="polite"></div>
+      <p class="support">Each bar spans the lowest and highest published rates on the same scale. The count includes banks reporting that measure. A dot means all reported values matched.</p>
+    </div>
+    <p><a href="https://coolcode.ca/fxreceipt/baht/">Explore Thai baht exchange rates in FX Receipt ↗</a></p>
+    <details>
+      <summary>Sources, dates and how to read these rates</summary>
+      <p>The Bank of Thailand’s <a href="https://www.bot.or.th/en/our-roles/monetary-policy/mpc-publication/policy-interest-rate.html">policy rate</a> applies to one-day bilateral repurchase transactions. Canada’s target comes from the Bank of Canada Valet series V39079. We compare the two only when their calendar dates match. The announcement date and the effective date can differ.</p>
+      <p>The <a href="https://www.bot.or.th/en/statistics/interest-rate.html">daily bank tables</a> cover Thai commercial banks. CoolCode checks 14 calendar days at a time. Deposit ranges include the lowest minimum and highest maximum among banks reporting both. Loan figures are posted reference rates. Actual account terms and individual borrowing rates can differ. A missing observation stays blank.</p>
+      <ul id="thai-checks"></ul>
+      <p>Source · Bank of Thailand <a href="https://portal.api.bot.or.th/portal/catalogue-products/interest-rates-1">Interest Rates API</a> · <a href="https://portal.api.bot.or.th/terms">Terms of use</a> · <a href="./thailand.json">Saved summaries (JSON)</a></p>
+    </details>
   </section>
   <section id="sources" class="section" aria-labelledby="sources-heading">
     <h2 id="sources-heading">Data &amp; methodology</h2>

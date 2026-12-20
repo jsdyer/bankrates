@@ -1,3 +1,4 @@
+import { showThailand } from './thailand.mjs';
 import { createChart, createTable, csvDownload, get, setOptions, subtractMonths, policyChanges, nextPolicyEvent, element } from './series.mjs';
 
 const fields = Object.fromEntries(['group', 'primary', 'comparison', 'from', 'through'].map(id => [id, get(id)]));
@@ -113,7 +114,7 @@ function render() {
   };
   history.replaceState(null, '', '?' + new URLSearchParams({
     view: group, series: ids[0], compare: ids[1] ?? '', from: min, through: max,
-  }));
+  }) + location.hash);
 }
 
 fields.group.addEventListener('change', () => {
@@ -137,6 +138,9 @@ async function load() {
     data = await response.json();
     if (!data.dates?.length || !data.tracks) throw new Error('Invalid snapshot');
     renderOverview();
+    showThailand(data).then(() => {
+      if (location.hash === '#thailand') get('thailand').scrollIntoView();
+    });
     const query = new URLSearchParams(location.search || document.body.dataset.series || "");
     const group = query.get('view');
     if (Object.hasOwn(presets, group)) fields.group.value = group;

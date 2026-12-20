@@ -11,6 +11,41 @@ SLUG='bankrates'
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
 
+
+def thai_checks(page, url):
+    now = datetime.now(ZoneInfo('UTC')).strftime('%Y-%m-%dT%H:%M:%SZ')
+    policy = {'rate':1.25, 'date':'2020-01-01'}
+    loans = [{'date':'2020-01-01','mlr':[6.35,8,6]}, {'date':'2020-01-02','mlr':[6.25,8,7]}]
+    deposits = [{'date':'2020-01-02','term':[0.5,1,3]}]
+    sample = {k:dict(data=v,checkedAt=now) for k,v in [('policy',policy),('loans',loans),('deposits',deposits)]}
+    doc = dict(checkedAt=now,products=dict.fromkeys(sample,'ok'),status='ok',sample=sample)
+    page.route('**/thailand.json', lambda route:route.fulfill(json=doc))
+    try:
+        page.goto(url+'#thailand')
+        expect(page.locator('#thai-day')).to_have_value('2020-01-02')
+        assert page.url.endswith('#thailand')
+        expect(page.locator('#thai-policy')).to_contain_text('+25 bp')
+        expect(page.locator('#thai-ranges')).to_contain_text('0.50% – 1.00%')
+        for width in (320,390,1280):
+            page.set_viewport_size({'width':width,'height':880})
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.select_option('#thai-day','2020-01-01')
+        expect(page.locator('#thai-ranges')).to_contain_text('6.35% – 8.00%')
+        expect(page.locator('#thai-ranges')).not_to_contain_text('0.50%')
+        doc['products']['loans'] = doc['status'] = 'rejected'
+        sample['loans']['checkedAt'] = '2020-01-02T12:00:00Z'
+        page.reload()
+        expect(page.locator('#thai-status.alert')).to_contain_text('Access rejected')
+        expect(page.locator('#thai-status')).to_contain_text('2020-01-02 12:00 UTC')
+        expect(page.locator('#thai-ranges')).to_contain_text('6.25%')
+        sample['deposits']['data'][0]['term']=[3,1,1]
+        page.reload()
+        expect(page.locator('#thai-status')).to_contain_text('Could not verify')
+        expect(page.locator('#thai-banks')).to_be_hidden()
+        expect(page.locator('#plot')).to_be_visible()
+    finally:
+        page.unroute('**/thailand.json')
+
 def main():
     with tempfile.TemporaryDirectory() as temporary:
         shutil.copytree(ROOT/'dist',Path(temporary)/SLUG)
@@ -72,6 +107,8 @@ def main():
                 assert all(bool(prime) == (day.weekday() == 2) for day, prime in values)
                 assert not errors, errors
                 assert not failed, failed
+                thai_checks(page, f'http://127.0.0.1:{server.server_port}/{SLUG}/')
+                assert not errors and not failed, (errors,failed)
                 browser.close()
             print(SLUG+': subpath, interaction, JavaScript errors and mobile overflow checks passed')
         finally:server.shutdown();server.server_close()

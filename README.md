@@ -1,16 +1,32 @@
 # BankRate Lab
 
 <!-- coolcode:guide -->
-Choose a date range and use the date inspector or data table to compare rates with matching units. Indexed FX starts each series at its first available observation, while CSV exports preserve original exchange rates and blank observations. Compare the weekly prime lending rate with the overnight target, check the next scheduled decision and open Renewal Bench with your own contractual rates.
+Choose a date range and use the date inspector or data table to compare rates with matching units. Indexed FX starts each series at its first available observation, while CSV exports preserve original exchange rates and blank observations. Compare the weekly prime lending rate with the overnight target, check the next scheduled decision and open Renewal Bench with your own contractual rates. Open Thai bank rates to compare policy rates on a shared date and inspect lending and deposit ranges by day.
 <!-- /coolcode:guide -->
 
 [Open BankRate Lab](https://coolcode.ca/bankrates/) to compare Bank of Canada daily and weekly observations. Explore the overnight policy target, prime lending rate, Bank Rate, 2-, 5- and 10-year Government of Canada benchmark yields, and CAD exchange rates for USD, EUR, GBP and JPY. Each view has a date range, keyboard-accessible date inspector, tabular data, a shareable URL, and raw observation CSV export. The official policy calendar shows the next explicitly scheduled decision, and an observation-change table identifies movements in the target series.
 
 The [Valet API example](https://coolcode.ca/bankrates/#valet-api) links to both the newest USD/CAD observation and the exact day shown in the saved edition. The first screen renders the latest captured values and observation dates at build time.
 
-All controls use a static same-origin JSON snapshot. The chart groups rates and exchange rates by units. Indexed FX rebases each series to its first available observation within the chosen date range. The CSV retains the original CAD exchange rates. Empty observations remain blank in exported data.
+The rate controls read static same-origin JSON snapshots. The chart groups rates and exchange rates by units. Indexed FX rebases each series to its first available observation within the chosen date range. The CSV retains the original CAD exchange rates. Empty observations remain blank in exported data.
 
 For the forecast behind a decision, [Policy Rate Scorecard](https://coolcode.ca/scorecard/) compares earlier public survey medians with the announced overnight target.
+
+## Thailand
+
+[Compare Thai and Canadian policy rates](https://coolcode.ca/bankrates/#thailand) on the Thai announcement date. A negative difference means Thailand's rate was lower. The gap is expressed in basis points, with 100 basis points per percentage point. Canada’s overnight target must have a published observation on that exact calendar date. No earlier value is carried forward. Policy announcements can precede effective dates.
+
+Choose a reporting day for the commercial bank ranges. The [Bank of Thailand Interest Rates API](https://portal.api.bot.or.th/portal/catalogue-products/interest-rates-1) supplies the latest policy decision and up to 14 calendar days of commercial bank rates. The reporting window ends on the check date in Bangkok. The collector uses three requests per refresh.
+
+* PolicyRate v3 gives the [policy rate](https://www.bot.or.th/en/our-roles/monetary-policy/mpc-publication/policy-interest-rate.html) and announcement date.
+* LoanRate v2 gives the minimum lending, retail and overdraft reference rates. Each range spans the lowest and highest reported values for that measure on that day.
+* DepositRate v2 gives rates for individual depositors. The 12-month range uses the lowest minimum and highest maximum among banks reporting both.
+
+Counts are specific to each measure. The build trims bank names to check for duplicate reports, discards the names after aggregation and excludes missing observations. Only dates, rate summaries, counts and fixed diagnostic labels are retained. Coverage can vary across days. The rates are annual percentages. A contract may differ from a posted rate. See the [official daily tables](https://www.bot.or.th/en/statistics/interest-rate.html) and [BOT API terms](https://portal.api.bot.or.th/terms).
+
+The weekday Pages workflow checks two subscriptions held in **this repository’s Actions secrets**. Set `BOT_RATES_TOKEN` to the Interest Rates Plan token and `BOT_FX_TOKEN` to the separate Exchange Rates Plan token. The [Thai interest rate summary](https://coolcode.ca/bankrates/thailand.json) feeds this page. The [weekday baht sample](https://coolcode.ca/bankrates/baht.json) feeds [FX Receipt](https://coolcode.ca/fxreceipt/baht/). Browser requests use published data only.
+
+Run **Build and publish to GitHub Pages** on main to retry a failed check. The [check results](https://coolcode.ca/bankrates/api-health.json) show each product key by name and the time of its last successful check. Thai interest rate checks preserve the previous data separately for each unavailable series. The overall interest rate check passes only when all three series validate.
 
 ## Build
 
