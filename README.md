@@ -24,9 +24,9 @@ Choose a reporting day for the commercial bank ranges. The [Bank of Thailand Int
 
 Counts are specific to each measure. The build trims bank names to check for duplicate reports, discards the names after aggregation and excludes missing observations. Only dates, rate summaries, counts and fixed diagnostic labels are retained. Coverage can vary across days. The rates are annual percentages. A contract may differ from a posted rate. See the [official daily tables](https://www.bot.or.th/en/statistics/interest-rate.html) and [BOT API terms](https://portal.api.bot.or.th/terms).
 
-The weekday Pages workflow checks two subscriptions held in **this repository’s Actions secrets**. Set `BOT_RATES_TOKEN` to the Interest Rates Plan token and `BOT_FX_TOKEN` to the separate Exchange Rates Plan token. The [Thai interest rate summary](https://coolcode.ca/bankrates/thailand.json) feeds this page. The [weekday baht sample](https://coolcode.ca/bankrates/baht.json) feeds [FX Receipt](https://coolcode.ca/fxreceipt/baht/). Browser requests use published data only.
+The weekday Pages workflow uses the Interest Rates Plan token stored in this repository’s `BOT_RATES_TOKEN` Actions secret. The [Thai interest rate summary](https://coolcode.ca/bankrates/thailand.json) feeds this page. [FX Receipt](https://coolcode.ca/fxreceipt/baht/) maintains its own separate Exchange Rates subscription. Browser requests use published data only.
 
-Run **Build and publish to GitHub Pages** on main to retry a failed check. The [check results](https://coolcode.ca/bankrates/api-health.json) show each product key by name and the time of its last successful check. Thai interest rate checks preserve the previous data separately for each unavailable series. The overall interest rate check passes only when all three series validate.
+Run **Build and publish to GitHub Pages** on main to retry a failed check. The [check results](https://coolcode.ca/bankrates/api-health.json) show the credential name and the last successful check. Thai interest rate checks preserve the previous data separately for each unavailable series. The overall interest rate check passes only when all three series validate.
 
 ## Build
 

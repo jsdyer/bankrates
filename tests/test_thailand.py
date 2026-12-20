@@ -20,8 +20,8 @@ def fake(product, token, start, end):
     for j in [1, 0]:
         for i in range(4):
             banks.append(dict(bank_name_eng='Bank '+str(i), period=(end - timedelta(days=j)).isoformat(),
-                              mlr=5+i, mor=5+i, mrr=6+i if i else '', fixed_12_month_min=0.5+j+i,
-                              fixed_12_month_max=0.75+j+i, private_field=token))
+                              mlr=5+i, mor=5+i, mrr=6+i if i else '', fix_12_mths_min=0.5+j+i,
+                              fix_12_mths_max=0.75+j+i, private_field=token))
     return dict(data=dict(data_detail=banks))
 
 
@@ -64,13 +64,24 @@ class ThailandTests(unittest.TestCase):
 
     def test_malformed_numeric_and_duplicate_bank(self):
         for change in [dict(mlr='NaN'),dict(mor='-100'),dict(bank_name_eng='Bank 1'),
-                       dict(period='2120-05-01'),dict(fixed_12_month_max='-4')]:
+                       dict(period='2120-05-01'),dict(fix_12_mths_max='-4')]:
             def malformed(*args):
                 raw = fake(*args)
                 if args[0] != 'policy':
                     raw['data']['data_detail'][-1].update(change)
                 return raw
             self.assertEqual(th.collect('test-token',NOW,get=malformed)['status'],'invalid')
+
+    def test_deposits_do_not_fall_back_to_another_maturity(self):
+        def wrong_period(*args):
+            result = fake(*args)
+            if args[0] == 'deposits':
+                for row in result['data']['data_detail']:
+                    row['fix_24_mths_max'] = row.pop('fix_12_mths_max')
+            return result
+        doc = th.collect('test-token', NOW+timedelta(days=1), self.doc, wrong_period)
+        self.assertEqual(doc['products'], {'policy':'ok','loans':'ok','deposits':'invalid'})
+        self.assertEqual(doc['sample']['deposits'], self.doc['sample']['deposits'])
 
     def test_validation_and_no_time_rollback(self):
         for data in [dict(status='rejected'),dict(extra='field'),dict(lastSuccessAt=None)]:

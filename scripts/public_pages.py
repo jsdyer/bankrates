@@ -53,8 +53,6 @@ def publish_pages(stage, page, tool, data):
     else:
         thai.write_text('{"status":"pending"}\n')
         checks = [dict(key=KEY, status="pending", checkedAt=None, lastSuccessAt=None)]
-    from baht import build_health
-    checks.append(build_health(stage))
     (stage / "api-health.json").write_text(json.dumps(checks) + "\n")
     cases = json.loads((stage / "use-cases.json").read_text(encoding="utf-8"))
     for name, key in (("policy", "V39079"), ("bond", "BD.CDN.5YR.DQ.YLD"), ("fx", "FXUSDCAD")):

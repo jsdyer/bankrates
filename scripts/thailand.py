@@ -78,18 +78,9 @@ def rate(value):
     return v
 
 
-def deposit_pair(row):
-    # Only match explicit 12-month fields, never a bare "max" or a 24-month field.
-    pair = {}
-    for field in row:
-        name = re.sub('[^a-z0-9]', '', field.lower())
-        if (re.fullmatch(r'(?:fixed|fix|time|term|deposit|dep|rate|individual)*12(?:m|mo|mth|month|months)?(?:deposit|rate)*(min|max)', name)
-                or re.fullmatch(r'(?:fixed|fix|time|term|deposit|dep|rate)*(min|max)12(?:m|mo|mth|month|months)?', name)):
-            end = 'min' if 'min' in name else 'max'
-            ensure(end not in pair)
-            pair[end] = field
-    ensure(set(pair) == {'min', 'max'})
-    return pair['min'], pair['max']
+# DepositRate v2. Use only the published twelve-month bounds. Other
+# maturities (or a generic min/max field) are not interchangeable.
+DEPOSIT_FIELDS = ('fix_12_mths_min', 'fix_12_mths_max')
 
 
 def summarize(product, result, start, end):
@@ -100,7 +91,7 @@ def summarize(product, result, start, end):
         return {'date': announced.isoformat(), 'rate': value}
     rows = result['data']['data_detail']
     ensure(isinstance(rows, list) and 1 <= len(rows) <= 2000)
-    fields = LOANS if product == 'loans' else deposit_pair(rows[0])
+    fields = LOANS if product == 'loans' else DEPOSIT_FIELDS
     by_day = {}
     for row in rows:
         day = date.fromisoformat(row['period'])
@@ -222,7 +213,7 @@ def health(doc):
 
 def main():
     previous = json.loads(STORE.read_bytes()) if STORE.exists() else None
-    if previous and os.environ.get('GITHUB_EVENT_NAME') == 'push':
+    if previous and previous['status'] != 'invalid' and os.environ.get('GITHUB_EVENT_NAME') == 'push':
         doc = previous
     else:
         doc = collect(os.environ.get(KEY, '').strip(), datetime.now(timezone.utc), previous)

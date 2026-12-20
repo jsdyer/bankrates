@@ -30,7 +30,7 @@ for i in range(750):
 snapshot = normalize({"observations": observations, "seriesDetail": details})
 stage = ROOT / "dist"
 # A repeated test build must not reuse a previous generated check.
-for name in ('thailand.json','baht.json','api-health.json'):
+for name in ('thailand.json','api-health.json'):
     (stage/name).unlink(missing_ok=True)
 shutil.copytree(ROOT / "web", stage, dirs_exist_ok=True)
 (stage / "snapshot.json").write_text(json.dumps(snapshot))

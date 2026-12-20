@@ -24,7 +24,6 @@ jobs:
       contents: write
     outputs:
       thai_failed: ${{ steps.thai.outputs.failed }}
-      fx_failed: ${{ steps.baht.outputs.failed }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -37,11 +36,6 @@ jobs:
         env:
           BOT_RATES_TOKEN: ${{ secrets.BOT_RATES_TOKEN }}
         run: python3 scripts/thailand.py
-      - name: Check Bank of Thailand exchange rates
-        id: baht
-        env:
-          BOT_FX_TOKEN: ${{ secrets.BOT_FX_TOKEN }}
-        run: python3 scripts/baht.py
       - name: Build the static application
         run: |
           if test -f requirements.txt; then
@@ -55,7 +49,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add -- web/thailand.json web/baht.json
+          git add -- web/thailand.json
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh Bank of Thailand summary'
             git -c 'credential.https://github.com.helper=!gh auth git-credential' push origin HEAD:main
@@ -80,7 +74,7 @@ jobs:
         uses: actions/deploy-pages@v5
 
   thailand-health:
-    if: needs.build.outputs.thai_failed == 'true' || needs.build.outputs.fx_failed == 'true'
+    if: needs.build.outputs.thai_failed == 'true'
     needs: [build, deploy]
     permissions: {}
     runs-on: ubuntu-latest
@@ -88,10 +82,5 @@ jobs:
     steps:
       - name: Flag a failed Bank of Thailand check after publishing its status
         run: |
-          if [[ "${{ needs.build.outputs.thai_failed }}" == true ]]; then
-            echo "::error::Check BOT_RATES_TOKEN and the saved outcomes at https://coolcode.ca/bankrates/#thailand"
-          fi
-          if [[ "${{ needs.build.outputs.fx_failed }}" == true ]]; then
-            echo "::error::Check BOT_FX_TOKEN in BankRate Lab and the saved outcomes at https://coolcode.ca/fxreceipt/baht/"
-          fi
+          echo "::error::Check the Thai interest rate products and credentials at https://coolcode.ca/bankrates/#thailand"
           exit 1
