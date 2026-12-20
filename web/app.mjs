@@ -24,13 +24,51 @@ function latest(key) {
   return [values[index], data.dates[index]];
 }
 
+// Each trace spans the three months before the last available observation
+// in its own series. Day offsets keep weekends and other gaps in proportion.
+function showQuote(id,key,group,date) {
+  const start = subtractMonths(date,3);
+  const pts = [];
+  data.dates.forEach((when,index) => {
+    const value=data.tracks[key].data[index];
+    if (when >= start && when <= date && Number.isFinite(value)) pts.push([Date.parse(when),value]);
+  });
+  if (!pts.length) return;
+  const low=Math.min(...pts.map(p=>p[1])), high=Math.max(...pts.map(p=>p[1]));
+  const origin=Date.parse(start), span=Date.parse(date)-origin;
+  const ns='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(ns,'svg');
+  svg.setAttribute('viewBox','0 0 150 36');
+  svg.setAttribute('aria-hidden','true');
+  svg.setAttribute('preserveAspectRatio','none');
+  const line=document.createElementNS(ns,'path');
+  const d=pts.map(([time,v],i)=>{
+    const x=(3+143*(time-origin)/span).toFixed(2);
+    const y=high===low?'18':(32-28*(v-low)/(high-low)).toFixed(2);
+    if (!i) return 'M'+x+' '+y;
+    return key==='V39079'?'H'+x+'V'+y:'L'+x+' '+y;
+  });
+  line.setAttribute('d',d.join(' '));
+  svg.append(line);
+  const title=get('hero-'+id).closest('div');
+  const link=element('a','');
+  link.className='spark';
+  link.setAttribute('aria-label','View three months of '+data.tracks[key].label+' through '+date);
+  const query=new URLSearchParams({view:group,series:key,compare:'',from:start,through:date});
+  link.href='./?'+query+'#explore';
+  link.append(svg);
+  // Keep the link inside the definition list value.
+  title.querySelector('dd').append(link);
+}
+
 function renderOverview() {
   for (const [id, key, group] of [
     ['policy', 'V39079', 'rates'], ['bond', 'BD.CDN.5YR.DQ.YLD', 'rates'], ['fx', 'FXUSDCAD', 'fx'],
   ]) {
     const [value, date] = latest(key);
     get('hero-' + id).textContent = nativeFormatters[group](value);
-    get('hero-' + id + '-date').textContent = ' · ' + date;
+    get('hero-' + id + '-date').textContent = date;
+    showQuote(id,key,group,date);
   }
   get('snapshot').textContent = 'Snapshot built ' + data.built.slice(0, 10) + ' UTC';
   const today = new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -69,6 +107,8 @@ function render() {
   const max = fields.through.value;
   const group = fields.group.value;
   const ids = [fields.primary.value, fields.comparison.value].filter(Boolean);
+  get('swap').disabled = ids.length!==2;
+  get('swap').hidden = false;
   const indexes = data.dates.map((_, n) => n).filter(n => data.dates[n] >= min && data.dates[n] <= max
     && ids.some(key => Number.isFinite(data.tracks[key].data[n])));
   const badRange = !min || !max || min > max;
@@ -117,6 +157,11 @@ function render() {
   }) + location.hash);
 }
 
+get('swap').addEventListener('click', () => {
+  if (!fields.comparison.value) return;
+  seriesOptions(fields.comparison.value,fields.primary.value);
+  render();
+});
 fields.group.addEventListener('change', () => {
   seriesOptions(...presets[fields.group.value]);
   render();

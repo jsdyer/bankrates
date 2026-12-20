@@ -82,6 +82,12 @@ def main():
                 assert response.ok
                 expect(page.locator('h1')).to_be_visible()
                 expect(page.locator('#controls')).to_be_visible()
+                expect(page.locator('.spark path')).to_have_count(3)
+                before = [page.input_value('#'+k) for k in ['primary','comparison','from','through']]
+                page.locator('#swap').click()
+                assert [page.input_value('#'+k) for k in ['primary','comparison','from','through']] == [before[1],before[0],*before[2:]]
+                page.locator('#swap').click()
+                assert page.input_value('#primary')==before[0]
                 today=datetime.now(ZoneInfo('America/Toronto')).date().isoformat()
                 future=sorted(e['date'] for e in raw.get('calendar', {}).get('events', []) if e['date'] >= today)
                 expect(page.locator('#policy-next')).to_have_text(future[0]+' · Bank of Canada' if future else 'No future date in the captured calendar')

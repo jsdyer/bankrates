@@ -8,7 +8,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Bank of Canada rates and Valet API examples · BankRate Lab</title>
   <link rel="stylesheet" href="./style.css">
-  <script src="./app.mjs" type="module"></script>
+  <link rel="stylesheet" href="./market.css">
+  <script src="./app.mjs?v=ticker" type="module"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 </head>
 <body data-tool-id="bankrates">
@@ -17,13 +18,20 @@
     <a href="https://coolcode.ca/" class="brand"><b aria-hidden="true">&gt;_</b>CoolCode.ca</a>
     <a href="#sources">Data &amp; methodology</a>
   </nav>
-  <div class="hero wrap">
-    <div><p class="tool-name">BankRate Lab</p><h1>Bank of Canada rates and Valet API</h1><!-- case-context -->
-      <p>Compare interest rates, bond yields and daily exchange rates from the Bank of Canada. Its Valet API also provides these observations as JSON without a key.</p>
-      <nav class="task-entries" aria-label="Start here"><a href="#explore">Compare rates</a><a href="#thailand">Thai bank rates</a><a href="./#valet-api">Try the Valet API</a><a href="./policy-rate-history.html">Policy rate history</a><a href="./canadian-prime-rate-history.html">Prime rate history</a><a href="./canada-bond-yields.html">2- and 10-year yields</a></nav>
+  <div class="mast wrap">
+    <div class="lead">
+      <p class="nameplate">
+        <svg width="48" height="39" viewBox="0 0 60 48" fill="currentColor" aria-hidden="true">
+          <path d="M1 43h58v4H1zm4-6h50v4H5zm0-24L30 1l25 12v2H5zm3 4h44v3H8z"/>
+          <path stroke="currentColor" stroke-width="4.5" d="M12 21v14m9-14v14m9-14v14m9-14v14m9-14v14"/>
+          <circle cx="30" cy="10" r="2.7" fill="#103633"/>
+        </svg> BankRate Lab
+      </p><h1>Bank of Canada rates and Valet API</h1><!-- case-context -->
+
+
     </div>
-    <aside class="overview">
-      <h2>Latest observations</h2>
+    <aside class="tape" aria-label="Latest Bank of Canada observations">
+      <div class="ticker-top"><h2>Latest observations</h2><span>3 months · separate scales</span></div>
       <dl>
         <div><dt>Policy rate <small id="hero-policy-date"><!-- policy-date --></small></dt><dd id="hero-policy"><!-- policy-value --></dd></div>
         <div><dt>Canada 5-year <small id="hero-bond-date"><!-- bond-date --></small></dt><dd id="hero-bond"><!-- bond-value --></dd></div>
@@ -32,16 +40,10 @@
       <p id="snapshot"><!-- snapshot-date --></p>
     </aside>
   </div>
+  <nav class="task-entries wrap" aria-label="Start here"><a href="#explore">Compare rates</a><a href="#policy-context-title">Decisions</a><a href="#thailand">Thai bank rates</a><a href="./#valet-api">Try the Valet API</a><a href="./policy-rate-history.html">Policy rate history</a><a href="./canadian-prime-rate-history.html">Prime rate history</a><a href="./canada-bond-yields.html">2- and 10-year yields</a></nav>
 </header>
 <main class="wrap">
   <noscript>Enable JavaScript to explore the data, or open the official Bank of Canada links below.</noscript>
-  <!-- root-api-example -->
-  <section class="policy-context" aria-labelledby="policy-context-title">
-    <h2 id="policy-context-title">The next decision, and the changes behind it</h2>
-    <div class="policy-summary"><div><span class="support">Next scheduled policy announcement</span><p id="policy-next">Loading the official calendar…</p><p id="policy-calendar-check" class="support"></p></div><div><p>The Bank of Canada sets the overnight target. Each lender sets its own prime rate. For a variable-rate mortgage quoted as prime plus or minus a margin, use your lender’s prime and the margin in your contract.</p><a href="https://coolcode.ca/renewalbench/#rate-scenarios">Compare monthly payments at your own assumed rates ↗</a></div></div>
-    <details><summary>Recent observed policy-target changes</summary><p class="support">Dates below are the first changed daily observations in the Valet series, not a claim about the announcement time. Unchanged decisions are not listed.</p><div class="table-wrap"><table><thead><tr><th>Observation date</th><th>Previous target</th><th>New target</th><th>Change</th></tr></thead><tbody id="policy-changes"></tbody></table></div></details>
-    <p><a href="https://www.bankofcanada.ca/core-functions/monetary-policy/key-interest-rate/">Official decision schedule ↗</a> · <a href="https://coolcode.ca/scorecard/">Compare decisions with earlier survey forecasts ↗</a></p>
-  </section>
   <section aria-labelledby="explore">
     <div class="head"><h2 id="explore">Compare series</h2><button type="button" id="export" disabled>Download data CSV ↓</button></div>
     <p id="status" role="status">Loading observations…</p>
@@ -61,6 +63,7 @@
         <label>Through<input id="through" type="date"></label>
       </div>
       <div class="quick" aria-label="Quick date ranges">
+        <button type="button" id="swap" hidden>⇄ Swap series</button>
         <button type="button" data-months="3">3 months</button>
         <button type="button" data-months="12">1 year</button>
         <button type="button" data-months="36">3 years</button>
@@ -84,6 +87,14 @@
         <div class="page-controls"><button id="newer" type="button">Newer</button><span id="page"></span><button id="older" type="button">Older</button></div>
       </details>
     </article>
+  </section>
+  <div class="reader-note"><p data-coolcode-commitments>No CoolCode account · No ads · <a href="https://coolcode.ca/about/#our-commitments">How CoolCode works</a></p></div>
+  <!-- root-api-example -->
+  <section class="policy-context" aria-labelledby="policy-context-title">
+    <h2 id="policy-context-title">The next decision, and the changes behind it</h2>
+    <div class="policy-summary"><div><span class="support">Next scheduled policy announcement</span><p id="policy-next">Loading the official calendar…</p><p id="policy-calendar-check" class="support"></p></div><div><p>The Bank of Canada sets the overnight target. Each lender sets its own prime rate. For a variable-rate mortgage quoted as prime plus or minus a margin, use your lender’s prime and the margin in your contract.</p><a href="https://coolcode.ca/renewalbench/#rate-scenarios">Compare monthly payments at your own assumed rates ↗</a></div></div>
+    <details><summary>Recent observed policy-target changes</summary><p class="support">Dates below are the first changed daily observations in the Valet series, not a claim about the announcement time. Unchanged decisions are not listed.</p><div class="table-wrap"><table><thead><tr><th>Observation date</th><th>Previous target</th><th>New target</th><th>Change</th></tr></thead><tbody id="policy-changes"></tbody></table></div></details>
+    <p><a href="https://www.bankofcanada.ca/core-functions/monetary-policy/key-interest-rate/">Official decision schedule ↗</a> · <a href="https://coolcode.ca/scorecard/">Compare decisions with earlier survey forecasts ↗</a></p>
   </section>
   <section class="policy-context" id="thailand" aria-labelledby="thai-title">
     <p class="thai-kicker">Bank of Thailand · Rate comparison</p>
