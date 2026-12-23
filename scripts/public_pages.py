@@ -47,12 +47,20 @@ def public_records(data, case):
 def publish_pages(stage, page, tool, data):
     # Offline builds can have no saved check yet. Never substitute sample rates.
     from thailand import KEY, health
+    import international
     thai = stage / "thailand.json"
     if thai.exists():
         checks = health(json.loads(thai.read_bytes()))
     else:
         thai.write_text('{"status":"pending"}\n')
         checks = [dict(key=KEY, status="pending", checkedAt=None, lastSuccessAt=None)]
+    world = stage / "international.json"
+    if world.exists():
+        checks.extend(international.health(json.loads(world.read_bytes())))
+    else:
+        world.write_text('{"status":"pending"}\n')
+        checks.extend(dict(key=k, status="pending", checkedAt=None, lastSuccessAt=None)
+                      for k in international.KEYS.values())
     (stage / "api-health.json").write_text(json.dumps(checks) + "\n")
     cases = json.loads((stage / "use-cases.json").read_text(encoding="utf-8"))
     for name, key in (("policy", "V39079"), ("bond", "BD.CDN.5YR.DQ.YLD"), ("fx", "FXUSDCAD")):

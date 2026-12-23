@@ -30,6 +30,15 @@ The weekday Pages workflow uses the Interest Rates Plan token stored in this rep
 
 Run **Build and publish to GitHub Pages** on main to retry a failed check. The [check results](https://coolcode.ca/bankrates/api-health.json) show the credential name and the last successful check. Thai interest rate checks preserve the previous data separately for each unavailable series. The overall interest rate check passes only when all three series validate.
 
+## Chile and Türkiye
+
+The weekday **Build and publish to GitHub Pages** workflow uses two additional GitHub Actions repository secrets. To retry, dispatch it on main. Do not submit credentials through a website form or place them in a file. The public [source checks](https://coolcode.ca/bankrates/api-health.json) retain only key names, dates and fixed status codes. A code push preserves a successful check. A manual or scheduled run queries each provider once.
+
+* `BCCH_API_TOKEN` is the [Banco Central de Chile BDE token](https://si3.bcentral.cl/estadisticas/Principal1/Web_Services/acceso_api_en.html) for [daily monetary policy target F022.TPM.TIN.D001.NO.Z.D](https://si3.bcentral.cl/Search/Buscar/Index/?st=F022.TPM.TIN.D001.NO.Z.D). Banco Central de Chile owns the original information. CoolCode alone owns and is responsible for this adaptation. [BDE terms](https://si3.bcentral.cl/estadisticas/Principal1/Web_Services/terminos_condiciones_en.html).
+* `TCMB_EVDS_API_KEY` is the [Central Bank of the Republic of Türkiye EVDS3](https://evds3.tcmb.gov.tr/) API key. TP.APIFON4 measures the weighted average cost of central bank funding. It can differ from the [one-week repo policy rate](https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB%2BEN/Main%2BMenu/Core%2BFunctions/Monetary%2BPolicy/Central%2BBank%2BInterest%2BRates/1%2BWeek%2BRepo), which comes from the public Lending column. English labels are CoolCode’s own. [EVDS terms](https://evds3.tcmb.gov.tr/igmevdsms-dis/documents/showDocument?docId=21) and [CBRT terms](https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB%2BEN/Bottom%2BMenu/Other/Disclaimer) apply.
+
+The [saved edition](https://coolcode.ca/bankrates/international.json) covers 365 days before each local check date through that date. It retains the first applicable Turkish policy setting and subsequent effective changes. Missing daily observations are omitted. Each source has its own status and last successful retrieval time. If a response loses a previously reported observation within the window, fails validation or becomes unavailable, the previous dated series is kept and the workflow flags failure after publication.
+
 ## Build
 
 ```sh

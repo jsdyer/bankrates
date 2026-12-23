@@ -24,6 +24,7 @@ jobs:
       contents: write
     outputs:
       thai_failed: ${{ steps.thai.outputs.failed }}
+      international_failed: ${{ steps.international.outputs.failed }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -36,6 +37,12 @@ jobs:
         env:
           BOT_RATES_TOKEN: ${{ secrets.BOT_RATES_TOKEN }}
         run: python3 scripts/thailand.py
+      - name: Check Chilean policy and Turkish funding rates
+        id: international
+        env:
+          BCCH_API_TOKEN: ${{ secrets.BCCH_API_TOKEN }}
+          TCMB_EVDS_API_KEY: ${{ secrets.TCMB_EVDS_API_KEY }}
+        run: python3 scripts/international.py
       - name: Build the static application
         run: |
           if test -f requirements.txt; then
@@ -45,13 +52,13 @@ jobs:
           fi
           python3 scripts/build.py
           test -s dist/index.html
-      - name: Save the validated Thai summary and check time
+      - name: Save the validated international summaries and check times
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add -- web/thailand.json
+          git add -- web/thailand.json web/international.json
           if ! git diff --cached --quiet; then
-            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh Bank of Thailand summary'
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh international rates and source checks'
             git -c 'credential.https://github.com.helper=!gh auth git-credential' push origin HEAD:main
           fi
       - uses: actions/upload-pages-artifact@v5
@@ -83,4 +90,16 @@ jobs:
       - name: Flag a failed Bank of Thailand check after publishing its status
         run: |
           echo "::error::Check the Thai interest rate products and credentials at https://coolcode.ca/bankrates/#thailand"
+          exit 1
+
+  international-health:
+    if: needs.build.outputs.international_failed == 'true'
+    needs: [build, deploy]
+    permissions: {}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Flag failed checks independently of publication
+        run: |
+          echo "::error::Review the Chile, Türkiye or public repo table status at https://coolcode.ca/bankrates/international.json"
           exit 1
