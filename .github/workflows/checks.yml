@@ -29,6 +29,10 @@ jobs:
       - name: Install browser test dependencies
         run: |
           python3 -m pip install -r tests/browser-requirements.txt
-          python3 -m playwright install --with-deps chromium
+          if browser=$(command -v google-chrome || command -v chromium) && "$browser" --version; then
+            echo "CHROMIUM_PATH=$browser" >> "$GITHUB_ENV"
+          else
+            python3 -m playwright install --with-deps chromium
+          fi
       - name: Check application in Chromium
         run: python3 tests/browser_smoke.py

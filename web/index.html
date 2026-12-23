@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#17211c">
-  <meta name="description" content="Compare Canadian policy, prime and bond rates, try the Valet API and explore Thai policy, loan and deposit rates.">
+  <meta name="description" content="Compare Canadian and Chilean policy rates, see how Turkish funding costs differ from the policy rate, explore Thai bank rates and try Canada’s Valet API.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Bank of Canada rates and Valet API examples · BankRate Lab</title>
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./market.css">
-  <script src="./app.mjs?v=ticker" type="module"></script>
+  <link rel="stylesheet" href="./international.css">
+  <script src="./app.mjs?v=international" type="module"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 </head>
 <body data-tool-id="bankrates">
@@ -40,7 +41,7 @@
       <p id="snapshot"><!-- snapshot-date --></p>
     </aside>
   </div>
-  <nav class="task-entries wrap" aria-label="Start here"><a href="#explore">Compare rates</a><a href="#policy-context-title">Decisions</a><a href="#thailand">Thai bank rates</a><a href="./#valet-api">Try the Valet API</a><a href="./policy-rate-history.html">Policy rate history</a><a href="./canadian-prime-rate-history.html">Prime rate history</a><a href="./canada-bond-yields.html">2- and 10-year yields</a></nav>
+  <nav class="task-entries wrap" aria-label="Start here"><a href="#explore">Compare rates</a><a href="#policy-context-title">Decisions</a><a href="#international">Chile &amp; Türkiye</a><a href="#thailand">Thai bank rates</a><a href="./#valet-api">Try the Valet API</a><a href="./policy-rate-history.html">Policy rate history</a><a href="./canadian-prime-rate-history.html">Prime rate history</a><a href="./canada-bond-yields.html">2- and 10-year yields</a></nav>
 </header>
 <main class="wrap">
   <noscript>Enable JavaScript to explore the data, or open the official Bank of Canada links below.</noscript>
@@ -95,6 +96,49 @@
     <div class="policy-summary"><div><span class="support">Next scheduled policy announcement</span><p id="policy-next">Loading the official calendar…</p><p id="policy-calendar-check" class="support"></p></div><div><p>The Bank of Canada sets the overnight target. Each lender sets its own prime rate. For a variable-rate mortgage quoted as prime plus or minus a margin, use your lender’s prime and the margin in your contract.</p><a href="https://coolcode.ca/renewalbench/#rate-scenarios">Compare monthly payments at your own assumed rates ↗</a></div></div>
     <details><summary>Recent observed policy-target changes</summary><p class="support">Dates below are the first changed daily observations in the Valet series, not a claim about the announcement time. Unchanged decisions are not listed.</p><div class="table-wrap"><table><thead><tr><th>Observation date</th><th>Previous target</th><th>New target</th><th>Change</th></tr></thead><tbody id="policy-changes"></tbody></table></div></details>
     <p><a href="https://www.bankofcanada.ca/core-functions/monetary-policy/key-interest-rate/">Official decision schedule ↗</a> · <a href="https://coolcode.ca/scorecard/">Compare decisions with earlier survey forecasts ↗</a></p>
+  </section>
+  <section class="frame" id="international" aria-labelledby="world-heading">
+    <div class="head">
+      <div><p class="thai-kicker">Chile &amp; Türkiye · Past year</p>
+      <h2 id="world-heading">When did rates diverge?</h2></div>
+      <label>Compare
+        <select id="world-mode" disabled>
+          <option value="chile">Chile and Canada · policy targets</option>
+          <option value="turkiye">Türkiye · funding cost and policy rate</option>
+        </select>
+      </label>
+    </div>
+    <p id="world-explain">Compare Chile’s monetary policy target with Canada’s overnight target on shared dates. In Türkiye, compare the central bank’s weighted average cost of funding with its one-week repo policy rate.</p>
+    <p id="world-status" role="status" class="support">Loading the saved rate checks…</p>
+    <div id="world-panel" hidden>
+      <div class="spread-quotes" aria-live="polite">
+        <div><a id="world-a"></a><strong id="world-a-rate"></strong><small id="world-a-date"></small></div>
+        <div><a id="world-b"></a><strong id="world-b-rate"></strong><small id="world-b-date"></small></div>
+        <div><span>Difference</span><strong id="world-gap"></strong><small id="world-direction"></small></div>
+      </div>
+      <div class="spread-chart">
+        <div id="world-axis" class="support"></div>
+        <svg id="world-bars" viewBox="0 0 1000 160" aria-hidden="true" preserveAspectRatio="none"></svg>
+        <input id="world-index" type="range" min="0" aria-label="Inspect the rate gap by reporting day">
+        <div class="spread-ends support"><span id="world-start"></span><span id="world-end"></span></div>
+      </div>
+      <div class="spread-pick">
+        <label>Reporting day<select id="world-day"></select></label>
+        <button id="world-widest" type="button">Largest gap</button>
+        <button id="world-change" type="button">Previous change</button>
+        <button id="world-latest" type="button">Latest day</button>
+        <a id="world-share">Link to this day</a>
+      </div>
+      <p id="world-math" class="support"></p>
+      <p id="world-days" class="support"></p>
+    </div>
+    <details><summary>Sources, dates and calculations</summary>
+      <p>Each mark represents one comparable reporting day, spaced by observation. Select a day to open both sources. Subtract the second annual percentage rate from the first and multiply by 100 to get basis points (bp). Gaps are rounded to the nearest hundredth of a basis point. This comparison describes policy and funding conditions. It does not measure the price of a consumer loan.</p>
+      <p><a href="https://si3.bcentral.cl/Search/Buscar/Index/?st=F022.TPM.TIN.D001.NO.Z.D">Banco Central de Chile · F022.TPM.TIN.D001.NO.Z.D</a> and <a href="https://www.bankofcanada.ca/valet/observations/V39079/json?recent=1">Bank of Canada · V39079</a> both need an observation for the same calendar date. Banco Central de Chile owns the original Chilean information. CoolCode alone owns and is responsible for this adaptation. <a href="https://si3.bcentral.cl/estadisticas/Principal1/Web_Services/terminos_condiciones_en.html">BDE terms</a>.</p>
+      <p>Source · Central Bank of the Republic of Türkiye (CBRT). Search <a href="https://evds3.tcmb.gov.tr/">EVDS</a> for <code>TP.APIFON4</code>. For each funding observation we use the most recent dated <a href="https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB%2BEN/Main%2BMenu/Core%2BFunctions/Monetary%2BPolicy/Central%2BBank%2BInterest%2BRates/1%2BWeek%2BRepo">one-week repo Lending rate</a> in effect by that date. The CBRT’s mix of funding operations can move average costs away from this rate. English labels are CoolCode’s own. <a href="https://evds3.tcmb.gov.tr/igmevdsms-dis/documents/showDocument?docId=21">EVDS terms</a> · <a href="https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB%2BEN/Bottom%2BMenu/Other/Disclaimer">CBRT terms</a>.</p>
+      <ul id="world-checks"></ul>
+      <p><a href="./international.json">Saved international rates and checks (JSON)</a> · <a href="./snapshot.json">Canadian observations (JSON)</a></p>
+    </details>
   </section>
   <section class="policy-context" id="thailand" aria-labelledby="thai-title">
     <p class="thai-kicker">Bank of Thailand · Rate comparison</p>

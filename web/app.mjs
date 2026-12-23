@@ -1,4 +1,5 @@
 import { showThailand } from './thailand.mjs';
+import { showInternational } from './international.mjs';
 import { createChart, createTable, csvDownload, get, setOptions, subtractMonths, policyChanges, nextPolicyEvent, element } from './series.mjs';
 
 const fields = Object.fromEntries(['group', 'primary', 'comparison', 'from', 'through'].map(id => [id, get(id)]));
@@ -152,9 +153,12 @@ function render() {
     headings: ['date', ...ids.map(id => id + ' (' + data.tracks[id].unit + ')')],
     rows: dates.map((date, n) => [date, ...tracks.map(track => track.raw[n])]),
   };
-  history.replaceState(null, '', '?' + new URLSearchParams({
+  const params = new URLSearchParams({
     view: group, series: ids[0], compare: ids[1] ?? '', from: min, through: max,
-  }) + location.hash);
+  });
+  const current = new URLSearchParams(location.search);
+  for (const key of ['rates','day']) if (current.has(key)) params.set(key,current.get(key));
+  history.replaceState(null, '', '?' + params + location.hash);
 }
 
 get('swap').addEventListener('click', () => {
@@ -183,6 +187,9 @@ async function load() {
     data = await response.json();
     if (!data.dates?.length || !data.tracks) throw new Error('Invalid snapshot');
     renderOverview();
+    showInternational(data).then(() => {
+      if (location.hash === '#international') get('international').scrollIntoView();
+    });
     showThailand(data).then(() => {
       if (location.hash === '#thailand') get('thailand').scrollIntoView();
     });

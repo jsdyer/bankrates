@@ -52,6 +52,51 @@ def thai_checks(page, url):
     finally:
         page.unroute('**/thailand.json')
 
+def world_checks(page, url):
+    now=datetime.now(ZoneInfo('UTC')).strftime('%Y-%m-%dT%H:%M:%SZ')
+    def row(rates):
+        return dict(status='ok',checkedAt=now,lastSuccessAt=now,observations=rates)
+    doc=dict(chile=row([['2020-01-01',3],['2020-01-02',2]]),
+             turkiye=row([['2020-01-01',39],['2020-01-02',37],['2020-01-03',37]]),
+             repo=row([['2019-12-10',36],['2020-01-03',37]]))
+    page.route('**/international.json', lambda route:route.fulfill(json=doc))
+    try:
+        page.goto(url+'?rates=turkiye&day=2020-01-02#international')
+        expect(page.locator('#world-gap')).to_have_text('+100 bp')
+        page.locator('#world-widest').click()
+        expect(page.locator('#world-gap')).to_have_text('+300 bp')
+        assert 'day=2020-01-01' in page.url
+        page.locator('#world-index').press('ArrowRight')
+        expect(page.locator('#world-day')).to_have_value('2020-01-02')
+        page.locator('#world-latest').click()
+        expect(page.locator('#world-gap')).to_have_text('0 bp')
+        page.reload()
+        expect(page.locator('#world-day')).to_have_value('2020-01-03')
+        expect(page.locator('#world-days')).to_contain_text('2 of 3 comparable days')
+        page.locator('#world-change').click()
+        expect(page.locator('#world-day')).to_have_value('2020-01-02')
+        for width in (320,390,1280):
+            page.set_viewport_size({'width':width,'height':880})
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.select_option('#world-mode','chile')
+        expect(page.locator('#world-gap')).to_have_text('+99.9 bp')
+        page.select_option('#world-day','2020-01-01')
+        expect(page.locator('#world-gap')).to_have_text('+200 bp')
+        expect(page.locator('#world-b')).to_have_attribute('href','https://www.bankofcanada.ca/valet/observations/V39079/json?start_date=2020-01-01&end_date=2020-01-01')
+        doc['chile'].update(status='rejected',lastSuccessAt='2020-01-02T12:00:00Z')
+        page.reload()
+        expect(page.locator('#world-status.alert')).to_contain_text('Access rejected')
+        expect(page.locator('#world-gap')).to_have_text('+200 bp')
+        doc['chile']['observations'][0][1]=None
+        page.reload()
+        expect(page.locator('#world-panel')).to_be_hidden()
+        expect(page.locator('#world-status')).to_contain_text('Could not verify')
+        page.select_option('#world-mode','turkiye')
+        expect(page.locator('#world-panel')).to_be_visible()
+    finally:
+        page.unroute('**/international.json')
+
+
 def main():
     with tempfile.TemporaryDirectory() as temporary:
         shutil.copytree(ROOT/'dist',Path(temporary)/SLUG)
@@ -120,6 +165,7 @@ def main():
                 assert not errors, errors
                 assert not failed, failed
                 thai_checks(page, f'http://127.0.0.1:{server.server_port}/{SLUG}/')
+                world_checks(page, f'http://127.0.0.1:{server.server_port}/{SLUG}/')
                 assert not errors and not failed, (errors,failed)
                 browser.close()
             print(SLUG+': subpath, interaction, JavaScript errors and mobile overflow checks passed')

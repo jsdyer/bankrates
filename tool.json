@@ -1,7 +1,7 @@
 {
   "id": "bankrates",
   "title": "BankRate Lab",
-  "description": "Compare Canadian policy, prime and bond rates, try the Valet API and explore Thai policy, loan and deposit rates.",
+  "description": "Compare Canadian and Chilean policy rates, see how Turkish funding costs differ from the policy rate, explore Thai bank rates and try Canada’s Valet API.",
   "category": "money",
   "tags": [
     "interest",
@@ -14,6 +14,13 @@
     "prime lending rate",
     "Thailand",
     "Bank of Thailand",
+    "Chile",
+    "Banco Central de Chile",
+    "Türkiye",
+    "Turkey",
+    "funding costs",
+    "one-week repo",
+    "basis points",
     "deposit rates",
     "lending rates",
     "Thai baht"
@@ -25,7 +32,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "The Bank of Canada publishes weekly prime lending rates and daily observations for the overnight target, government bond yields and Canadian-dollar exchange rates. The Bank of Thailand supplies policy announcements and commercial bank loan and deposit rates. FX Receipt uses the separate baht sample.",
+    "detail": "Bank of Canada policy, prime, bond and exchange rates. Banco Central de Chile monetary policy targets. Türkiye’s central bank publishes average funding costs and one-week repo rates. The Bank of Thailand reports policy decisions and commercial bank loan and deposit rates.",
     "cadence": "Weekdays"
   }
 }
