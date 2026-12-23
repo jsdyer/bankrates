@@ -30,6 +30,15 @@ def table(rows):
 
 
 class International(unittest.TestCase):
+    def test_diagnostics_use_fixed_labels_only(self):
+        self.assertEqual(i.chile_diagnostic({'Codigo':1,'Descripcion':'private'}),'provider-error')
+        doc = daily('chile',None,None,None)
+        doc['Codigo'] = '0'
+        self.assertEqual(i.chile_diagnostic(doc),'rows-present')
+        doc['Series']['Obs'][0]['statusCode']='unrecognized'
+        self.assertEqual(i.chile_diagnostic(doc),'unknown-status')
+        self.assertEqual(i.collect('chile','mock-key',NOW,fetch=lambda *_:doc)['status'],'invalid')
+
     def test_source_identity_dates_and_missing_observations(self):
         for source in i.KEYS:
             row = i.collect(source, 'mock-key', NOW, fetch=daily)

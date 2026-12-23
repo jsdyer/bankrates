@@ -74,9 +74,51 @@ def rate(text):
     return number
 
 
+def chile_diagnostic(data):
+    """Fixed labels only. The source can echo personal information on errors."""
+    if not isinstance(data, dict):
+        return 'wrong-envelope'
+    if data.get('Codigo') not in (0, '0'):
+        if 'Codigo' not in data:
+            return 'missing-code'
+        if re.search('fecha|date', str(data.get('Descripcion')), re.I):
+            return 'date-range'
+        if re.search('serie|series', str(data.get('Descripcion')), re.I):
+            return 'series-refused'
+        return 'provider-error'
+    series = data.get('Series')
+    if not isinstance(series, dict):
+        return 'missing-series'
+    if series.get('seriesId') != CL:
+        return 'wrong-series' if series.get('seriesId') else 'missing-id'
+    rows = series.get('Obs')
+    if not isinstance(rows, list):
+        return 'missing-rows'
+    if not all(isinstance(r, dict) and {'value','statusCode','indexDateString'} <= r.keys() for r in rows):
+        return 'row-shape'
+    if any(r['statusCode'] not in ('OK', 'ND') for r in rows):
+        return 'unknown-blank' if all(r['value'] in ('','NaN',None) for r in rows if r['statusCode'] not in ('OK','ND')) else 'unknown-status'
+    if any(r['statusCode'] == 'ND' and r['value'] not in ('','NaN',None) for r in rows):
+        return 'nonempty-missing'
+    try:
+        for r in rows:
+            datetime.strptime(r['indexDateString'], '%d-%m-%Y')
+    except (ValueError, TypeError):
+        return 'date-format'
+    try:
+        for r in rows:
+            if r['value'] not in ('','NaN',None):
+                rate(r['value'])
+    except (ValueError, TypeError):
+        return 'number-format'
+    if len(rows) != len({r['indexDateString'] for r in rows}):
+        return 'duplicate-dates'
+    return 'rows-present'
+
+
 def daily(source, data, start, end):
     if source == 'chile':
-        if data.get('Codigo') != 0:
+        if data.get('Codigo') not in (0, '0'):
             if re.search(r'token|clave|credencial|usuario|password|access|authoriz', str(data.get('Descripcion')), re.I):
                 raise Failure('rejected')
             raise Failure('invalid')
@@ -95,10 +137,12 @@ def daily(source, data, start, end):
         seen.add(day)
         value = row[value_key]
         if source == 'chile':
-            if row['statusCode'] == 'ND':
+            if row['statusCode'] in ('ND','NA','N/D'):
                 ensure(value in (None, 'NaN', ''))
                 continue
             ensure(row['statusCode'] == 'OK')
+            if value in ('','NaN',None):
+                continue
         elif value in (None, ''):
             continue
         values.append([day.isoformat(), rate(value)])
@@ -170,14 +214,20 @@ def collect(source, token, now, previous=None, fetch=request):
     if previous:
         validate(source, previous)
         ensure(previous['checkedAt'] < stamp)
+    stage = 'request'
     try:
         if source in KEYS and not token:
             raise Failure('missing')
         start, end = window(source, stamp)
         data = fetch(source, token, start, end)
+        stage = 'decode'
+        if source == 'chile':
+            stage = chile_diagnostic(data)
         rows = repo_changes(data, start, end) if source == 'repo' else daily(source, data, start, end)
+        stage = 'coverage' if len(rows) >= 180 else 'limited-history'
         result = dict(status='ok', checkedAt=stamp, lastSuccessAt=stamp, observations=rows)
         validate(source, result)
+        stage = 'history'
         if token:
             ensure(token not in json.dumps(result))
         if previous and previous['observations']:
@@ -189,6 +239,8 @@ def collect(source, token, now, previous=None, fetch=request):
         status = str(error) if str(error) in ERRORS else 'invalid'
     except Exception:
         status = 'invalid'
+    if status == 'invalid':
+        print('Rate validation stage', stage)
     return dict(status=status, checkedAt=stamp, lastSuccessAt=(previous or {}).get('lastSuccessAt'),
                 observations=(previous or {}).get('observations', []))
 
