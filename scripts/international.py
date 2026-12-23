@@ -1,6 +1,8 @@
 """One bounded check per source. Never log response content, request URLs or keys."""
 from datetime import date, datetime, timedelta, timezone
+import gzip
 from html import unescape
+import io
 import json
 import os
 from pathlib import Path
@@ -28,7 +30,7 @@ def request(source, token, start, end):
                'User-Agent': 'CoolCode BankRate Lab (+https://coolcode.ca/bankrates/)'}
     if source == 'chile':
         url = 'https://si3.bcentral.cl/SieteRestWS/SieteRestWS.ashx?' + urlencode({
-            'function': 'GetSeries', 'timeseries': CL, 'token': token,
+            'token': token, 'function': 'GetSeries', 'timeseries': CL,
             'firstdate': start.isoformat(), 'lastdate': end.isoformat()})
     elif source == 'turkiye':
         headers['key'] = token
@@ -41,7 +43,8 @@ def request(source, token, start, end):
     req = Request(url, headers=headers)
     try:
         with build_opener(NoRedirect()).open(req, timeout=25) as reply:
-            ensure(reply.status == 200)
+            if reply.status != 200:
+                raise Failure('upstream')
             raw = reply.read(LIMIT + 1)
     except HTTPError as error:
         code = error.code
@@ -53,7 +56,13 @@ def request(source, token, start, end):
         raise Failure('upstream') from None
     except OSError:
         raise Failure('upstream') from None
-    ensure(0 < len(raw) <= LIMIT)
+    if not raw:
+        raise Failure('upstream')
+    ensure(len(raw) <= LIMIT)
+    if raw.startswith(b'\x1f\x8b'):
+        with gzip.GzipFile(fileobj=io.BytesIO(raw)) as archive:
+            raw = archive.read(LIMIT + 1)
+        ensure(0 < len(raw) <= LIMIT)
     if source == 'repo':
         return raw.decode('utf-8')
     message = raw[:2000].lower()
@@ -63,7 +72,14 @@ def request(source, token, start, end):
         raise Failure('rejected')
     if raw.lstrip().startswith(b'<'):
         raise Failure('upstream')
-    return json.loads(raw)
+    try:
+        return json.loads(raw)
+    except UnicodeDecodeError:
+        # Chile also serves Latin-script series labels. Values, IDs, keys,
+        # dates and the status codes used below must still match exactly.
+        if source != 'chile' or not raw.lstrip().startswith(b'{'):
+            raise
+        return json.loads(raw.decode('latin-1'))
 
 
 def rate(text):
@@ -237,7 +253,18 @@ def collect(source, token, now, previous=None, fetch=request):
         return result
     except Failure as error:
         status = str(error) if str(error) in ERRORS else 'invalid'
-    except Exception:
+    except Exception as exc:
+        if stage == 'request':
+            if isinstance(exc, json.JSONDecodeError):
+                stage = 'malformed-json' if exc.doc.lstrip().startswith('{') else 'non-json'
+            elif isinstance(exc, UnicodeError):
+                stage = 'encoding'
+            elif isinstance(exc, ValueError):
+                stage = 'request-format'
+            elif isinstance(exc, OSError):
+                stage = 'transport'
+            else:
+                stage = 'request-exception'
         status = 'invalid'
     if status == 'invalid':
         print('Rate validation stage', stage)

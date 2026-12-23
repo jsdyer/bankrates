@@ -101,3 +101,18 @@ class International(unittest.TestCase):
                 self.assertEqual(i.collect(source,'mock-key',NOW)['status'],'rejected')
                 response.read.return_value=b'x'*(i.LIMIT+1)
                 self.assertEqual(i.collect(source,'mock-key',NOW)['status'],'invalid')
+
+    def test_legacy_label_encoding_and_compression_do_not_relax_validation(self):
+        with patch.object(i,'build_opener') as opener:
+            response = opener.return_value.open.return_value.__enter__.return_value
+            response.status=200
+            data=daily('chile',None,None,None)
+            data['Series']['descripEsp']='Tasa de política monetaria'
+            raw=json.dumps(data,ensure_ascii=False).encode('latin-1')
+            for payload in (raw,i.gzip.compress(raw)):
+                response.read.return_value=payload
+                self.assertEqual(i.collect('chile','mock-key',NOW)['status'],'ok')
+            response.read.return_value=i.gzip.compress(b'x'*(i.LIMIT+1))
+            self.assertEqual(i.collect('chile','mock-key',NOW)['status'],'invalid')
+            response.read.return_value=b''
+            self.assertEqual(i.collect('chile','mock-key',NOW)['status'],'upstream')
